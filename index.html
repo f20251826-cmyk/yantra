@@ -7,7 +7,7 @@
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <link href="https://fonts.googleapis.com/css2?family=Mukta:wght@400;600&family=Yatra+One&display=swap" rel="stylesheet">
 <style>
-:root{color-scheme:light;--sun:#f2a90c;--ink:#350716;--cream:#ffedc4;--night:#18040d}
+:root{color-scheme:light;--sun:#f2a90c;--ink:#17105c;--cream:#ffffff;--night:#18040d}
 *{box-sizing:border-box;min-width:0}
 html{scroll-behavior:smooth;background:var(--sun)}
 body{margin:0;background:var(--sun);color:var(--ink);font:400 18px/1.5 Mukta,system-ui,sans-serif;overflow-x:clip}
@@ -17,13 +17,15 @@ p{margin-top:14px;max-width:36ch}a{color:inherit}
 :focus-visible{outline:3px solid currentColor;outline-offset:4px}
 #stage{position:fixed;inset:0;width:100%;height:100%;opacity:0;transition:opacity .7s}
 .live #stage{opacity:1}
+#veil{position:fixed;inset:0;pointer-events:none;background:linear-gradient(90deg,rgba(255,186,38,.96) 20%,rgba(255,186,38,.75) 34%,rgba(255,186,38,0) 48%)}
+.flat #veil{display:none}
 main{position:relative}
-section{min-height:150vh;padding:0 max(5vw,18px)}
+section{min-height:190vh;padding:0 max(5vw,18px)}
 section>div{position:sticky;top:0;height:100vh;height:100svh;display:flex;flex-direction:column;justify-content:center;width:min(36%,460px)}
-section:first-child{min-height:120vh}
+section:first-child{min-height:150vh}
 .dive{min-height:130vh}
 .in{color:var(--cream)}
-.live .in{background:linear-gradient(90deg,rgba(24,4,13,.88),rgba(24,4,13,.5) 45%,transparent 70%)}
+.live .in{background:linear-gradient(90deg,rgba(24,4,13,.95) 25%,rgba(24,4,13,.75) 40%,transparent 64%);text-shadow:0 0 14px #18040d,0 0 4px #18040d}
 .flat .in{background:var(--night)}.flat section{min-height:0}.flat .dive{display:none}
 .soon{font-weight:600;font-size:20px;margin:0 0 12px}
 .small{font-size:15px;line-height:1.4}
@@ -36,16 +38,17 @@ nav{display:flex;gap:22px}
 .who{font-size:28px;font-weight:600;line-height:1.2;margin-top:22px}.role{margin-top:2px}
 dl{display:grid;grid-template-columns:auto minmax(0,1fr);gap:8px 24px;margin:22px 0 10px}dt{font-weight:600}dd{margin:0}
 @media(max-aspect-ratio:115/100){
+#veil{background:linear-gradient(0deg,rgba(255,186,38,.97) 32%,rgba(255,186,38,.8) 42%,rgba(255,186,38,0) 52%)}
 section>div{width:auto;justify-content:flex-end;padding-bottom:max(28px,5svh)}
 p{max-width:46ch;margin-top:10px}
-.live .in{background:linear-gradient(transparent,rgba(24,4,13,.75) 50%)}
+.live .in{background:rgba(24,4,13,.72)}
 }
 @media(max-width:480px){nav a:nth-child(-n+2){display:none}body{font-size:17px}}
 @media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}#stage{transition:none}}
 </style>
 </head>
 <body>
-<canvas id="stage" aria-hidden="true"></canvas>
+<canvas id="stage" aria-hidden="true"></canvas><div id="veil"></div>
 <header><a href="#top">Yantra</a><nav aria-label="Main"><a href="#instruments">Instruments</a><a href="#inside">Inside</a><a href="#who">Who it’s for</a><a href="#contact">Contact</a></nav></header>
 <main id="top">
 <section><div><p class="soon">Coming soon</p><h1>One box.<br>A whole bench of instruments.</h1><p>Yantra is a test bench that rewires itself to become the tool you need next.</p><p class="small">Drag to turn it, or press its four buttons. This is a concept model with simulated signals.</p></div></section>
@@ -88,7 +91,7 @@ const v=[],ix=[];pts.forEach(([z,y])=>v.push(-80,y+FY,z,80,y+FY,z));for(let i=0;
 const g=new T.BufferGeometry();g.setAttribute('position',new T.Float32BufferAttribute(v,3));g.setIndex(ix);g.computeVertexNormals();
 const m=add(S,g,mat('#f5a90a',.95,0,{envMapIntensity:.35,side:2}));m.castShadow=false}
 {const c=canvas(2048,1024),x=c.getContext('2d');x.font='760px "Yatra One",Mukta,serif';x.textAlign='center';x.fillStyle='#d98508';x.fillText('यन्त्र',1024,740);
-add(S,new T.PlaneGeometry(20,10),new T.MeshBasicMaterial({map:tex(c),transparent:true,opacity:.8,fog:false}),0,3.3,-6.6,0)}
+add(S,new T.PlaneGeometry(20,10),new T.MeshBasicMaterial({map:tex(c),transparent:true,opacity:.45,fog:false}),0,3.3,-6.6,0)}
 // device
 const D=new T.Group();S.add(D);
 const rr=(w,h,r)=>{const s=new T.Shape(),a=w/2,b=h/2;s.moveTo(-a+r,-b);s.lineTo(a-r,-b);s.absarc(a-r,-b+r,r,-Math.PI/2,0);s.lineTo(a,b-r);s.absarc(a-r,b-r,r,0,Math.PI/2);s.lineTo(-a+r,b);s.absarc(-a+r,b-r,r,Math.PI/2,Math.PI);s.lineTo(-a,-b+r);s.absarc(-a+r,-b+r,r,Math.PI,Math.PI*1.5);return s};
@@ -166,14 +169,15 @@ addEventListener('pointerdown',e=>{if(p<4.8&&!e.target.closest('a')){down={x:e.c
 addEventListener('pointerup',e=>{if(down&&Math.abs(e.clientX-down.x)<6){const h=hit(e);if(h)forced=h.object.userData.i}down=null});addEventListener('pointercancel',()=>down=null);
 document.querySelector('main').style.touchAction='pan-y';
 let ly=scrollY;addEventListener('scroll',()=>{if(Math.abs(scrollY-ly)>H*.3){forced=0;ly=scrollY}},{passive:true});
-const blocks=secs.map(s=>s.firstElementChild);
+const veil=document.getElementById('veil'),blocks=secs.map(s=>s.firstElementChild);
 const frame=n=>{const dt=Math.min(.1,(n-last)/1000);last=n;const g=prog();p=still?g:p+(g-p)*Math.min(1,dt*7);
 if(Math.abs(g-p)>2.5)p=g;
 const want=forced||clamp(Math.round(p+.12),1,4);if(want!=mode){mode=want;warp=still?0:1}warp=Math.max(0,warp-dt*2.6);if(!still)sig+=dt*120;
 // words hand over between stops
-blocks.forEach((b,i)=>{if(!b)return;const u=g-i;b.style.opacity=i==secs.length-1?1:clamp((1-u)/.18-(wide?1.2:1.4))});
+blocks.forEach((b,i)=>{if(!b)return;const u=g-i;b.style.opacity=i==secs.length-1?1:Math.min(clamp((.42-u)/.16),clamp((u+.32)/.16))});
+veil.style.opacity=1-clamp((p-4.3)/.3);
 const par=still?0:1;
-if(p<5.72){const c=at(cam,p),d=ease(clamp(p-4.25,0,.75)/.75),z=lerp(Math.max(1,(wide?2.15:1.06)/C.aspect),1,d);
+if(p<5.72){const c=at(cam,p),d=ease(clamp(p-4.25,0,.75)/.75),z=lerp(Math.max(1,(wide?2.15:1.06)/C.aspect,wide?0:18/Math.hypot(c[0]-c[3],c[1]-c[4],c[2]-c[5])),1,d);
 C.position.set(c[3]+(c[0]-c[3])*z+mx*.7*par*(1-d),c[4]+(c[1]-c[4])*z-my*.4*par*(1-d),c[5]+(c[2]-c[5])*z);C.lookAt(c[3],c[4],c[5]);
 C.setViewOffset(W,H,wide?-W*.19*(1-d):0,wide?0:H*.17*(1-d),W,H);
 yaw+=(yawT*(1-d)-yaw)*Math.min(1,dt*9);D.rotation.y=yaw;
